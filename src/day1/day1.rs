@@ -33,8 +33,13 @@ pub fn main() {
     list_of_pairs.sort_by(|a, b| b.second.cmp(&a.second));
 
     let last_three = list_of_pairs[0..3].to_vec();
-    let multiplication = last_three
+    let first_three = list_of_pairs.last_chunk::<3>().unwrap();
+    let most_common_multiplication = last_three
         .iter()
         .fold(1, |acc, next| acc * next.first.parse::<u32>().unwrap());
-    println!("Multiplication: {}", multiplication)
+    let least_common_multiplication = first_three
+        .iter()
+        .fold(1, |acc, next| acc * next.first.parse::<u32>().unwrap());
+    println!("Most Common Multiplication: {}", most_common_multiplication);
+    println!("Least Common Multiplication: {}", least_common_multiplication);
 }
