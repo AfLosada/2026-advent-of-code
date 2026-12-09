@@ -61,10 +61,6 @@ fn calculate_robot_distance(program: Vec<ColorValues>) -> Pair<i32, ColorValues>
         let curr = acc.second;
 
         let distance_to_next = calculate_distance_to_next(curr, next_color);
-        // println!(
-        //     "first: {:?}, second: {:?}, distance to next: {:?}",
-        //     acc.second, next_color, distance_to_next
-        // );
         Pair {
             first: distance_to_next + acc.first,
             second: next_color,
@@ -73,22 +69,25 @@ fn calculate_robot_distance(program: Vec<ColorValues>) -> Pair<i32, ColorValues>
 }
 
 fn part_2() {
-    let line = read_input("src/day2/input/test.txt");
+    let line = read_input("src/day2/input/real.txt");
     let mut list_of_color_values = line
         .chars()
         .map(|letter| char_to_color_values(letter))
         .collect::<Vec<ColorValues>>();
 
-    // sorting works if we do it with a list of color values
-    list_of_color_values.sort_by(|a, b| {
-        if *a == ColorValues::R {
-            return std::cmp::Ordering::Less;
+    let sorter = |a: &ColorValues, b: &ColorValues| (*b as i32).cmp(&(*a as i32));
+    let last_sorter = |a: &ColorValues, b: &ColorValues| match [*a, *b] {
+        [ColorValues::R, ColorValues::R] | [_, ColorValues::R] | [ColorValues::R, _] => {
+            std::cmp::Ordering::Less
         }
-        (*b as i32).cmp(&(*a as i32))
-    });
+        _ => std::cmp::Ordering::Equal,
+    };
+    // sorting works if we do it with a list of color values
+    list_of_color_values.sort_by(sorter);
+    list_of_color_values.sort_by(last_sorter);
     let result = calculate_robot_distance(list_of_color_values.clone());
     println!(
-        "Would travel a total distance of {}. sorted {:?}",
+        "Would travel a total distance of {} sorted {:?}",
         result.first,
         list_of_color_values
             .iter()
