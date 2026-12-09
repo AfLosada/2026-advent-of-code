@@ -1,7 +1,7 @@
 use std::{fs, io::ErrorKind::ResourceBusy};
 
 #[repr(u8)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 enum ColorValues {
     UNKNOWN = 0,
     R = 1,
@@ -39,20 +39,25 @@ pub fn main() {
             'v' => ColorValues::V,
             _ => ColorValues::UNKNOWN,
         };
+
+        let distance_to_next = calculate_distance_to_next(curr, next_color);
+        println!(
+            "first: {:?}, second: {:?}, distance to next: {:?}",
+            acc.second, next_color, distance_to_next
+        );
         Pair {
-            first: calculate_distance_to_next(curr, next_color) + acc.first,
+            first: distance_to_next + acc.first,
             second: next_color,
         }
     });
     println!("Would travel a total distance of {}", result.first)
 }
 
-fn calculate_distance_to_next(current: ColorValues, next: ColorValues) -> i8 {
-    let diff = (current as i8) - (next as i8);
+fn calculate_distance_to_next(current: ColorValues, next: ColorValues) -> i32 {
+    let diff = (current as i32) - (next as i32);
 
     return match diff {
         ..=-1 => diff.abs(),
-        0 => 6,
-        _ => diff.abs() + 6,
+        _ => (-diff) + 6,
     };
 }
